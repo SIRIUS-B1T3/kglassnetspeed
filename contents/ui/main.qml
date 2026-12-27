@@ -28,6 +28,48 @@ PlasmoidItem {
     readonly property bool isOnPanel: Plasmoid.formFactor !== PlasmaCore.Types.Planar
     readonly property bool effectiveEditMode: !isOnPanel && (Plasmoid.editMode || Plasmoid.configuration.editMode)
 
+    // Sistem temasının koyu / açık olduğunu canlı algılar
+    readonly property bool isDarkTheme: {
+        const bg = Kirigami.Theme.backgroundColor
+        return ((0.299 * bg.r) + (0.587 * bg.g) + (0.114 * bg.b)) < 0.5
+    }
+    readonly property bool useAutoDark: (Plasmoid.configuration.autoTheme !== false) && isDarkTheme
+
+    // Tema uyumlu efektif renkler (Koyu temada koyu cam, açık temada açık cam)
+    readonly property color effectiveCardBgColor: useAutoDark
+        ? Kirigami.Theme.backgroundColor
+        : Plasmoid.configuration.cardBgColor
+    readonly property color effectiveCardBorderColor: useAutoDark
+        ? Qt.rgba(1, 1, 1, 0.24)
+        : Plasmoid.configuration.cardBorderColor
+    readonly property color effectiveIconCapsuleColor: useAutoDark
+        ? Qt.lighter(Kirigami.Theme.backgroundColor, 1.38)
+        : Plasmoid.configuration.iconCapsuleColor
+    readonly property color effectiveIconColor: Plasmoid.configuration.useSystemIconColor
+        ? Kirigami.Theme.textColor
+        : (useAutoDark ? Kirigami.Theme.highlightColor : Plasmoid.configuration.customIconColor)
+    readonly property color effectiveTextCapsuleColor: useAutoDark
+        ? Qt.lighter(Kirigami.Theme.backgroundColor, 1.25)
+        : Plasmoid.configuration.textCapsuleColor
+    readonly property color effectiveDownloadColor: useAutoDark
+        ? Kirigami.Theme.textColor
+        : Plasmoid.configuration.downloadColor
+    readonly property color effectiveUploadColor: useAutoDark
+        ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.78)
+        : Plasmoid.configuration.uploadColor
+    readonly property color effectiveGaugeCapsuleColor: useAutoDark
+        ? Qt.darker(Kirigami.Theme.backgroundColor, 1.3)
+        : Plasmoid.configuration.gaugeCapsuleColor
+    readonly property color effectiveGaugeDownColor: useAutoDark
+        ? "#38bdf8"
+        : Plasmoid.configuration.gaugeDownColor
+    readonly property color effectiveGaugeUpColor: useAutoDark
+        ? "#a78bfa"
+        : Plasmoid.configuration.gaugeUpColor
+    readonly property color effectiveGaugeTrackColor: useAutoDark
+        ? Qt.rgba(1, 1, 1, 0.20)
+        : Plasmoid.configuration.gaugeTrackColor
+
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
 
     property string activeIconName: "network-offline"
@@ -43,10 +85,10 @@ PlasmoidItem {
     readonly property string uploadTextLine: (Plasmoid.configuration.uploadPrefix ? Plasmoid.configuration.uploadPrefix + " " : "") + root.formatSpeed(root.upBytesPerSec)
 
     readonly property string firstLineText: Plasmoid.configuration.uploadFirst ? uploadTextLine : downloadTextLine
-    readonly property color firstLineColor: Plasmoid.configuration.uploadFirst ? Plasmoid.configuration.uploadColor : Plasmoid.configuration.downloadColor
+    readonly property color firstLineColor: Plasmoid.configuration.uploadFirst ? root.effectiveUploadColor : root.effectiveDownloadColor
 
     readonly property string secondLineText: Plasmoid.configuration.uploadFirst ? downloadTextLine : uploadTextLine
-    readonly property color secondLineColor: Plasmoid.configuration.uploadFirst ? Plasmoid.configuration.downloadColor : Plasmoid.configuration.uploadColor
+    readonly property color secondLineColor: Plasmoid.configuration.uploadFirst ? root.effectiveDownloadColor : root.effectiveUploadColor
 
     PlasmaNM.NetworkStatus {
         id: networkStatus
@@ -286,7 +328,7 @@ PlasmoidItem {
                 blockContainer.capsuleColor.b,
                 blockContainer.capsuleOpacity
             )
-            border.color: Qt.rgba(1, 1, 1, 0.4)
+            border.color: root.useAutoDark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.4)
             border.width: 1.2
         }
 
@@ -295,7 +337,7 @@ PlasmoidItem {
             anchors.fill: innerCapsule
             visible: blockContainer.isIsland && blockContainer.enableShadow && Plasmoid.configuration.cardShadow
             shadowEnabled: true
-            shadowColor: Qt.rgba(0, 0, 0, 0.18)
+            shadowColor: root.useAutoDark ? Qt.rgba(0, 0, 0, 0.40) : Qt.rgba(0, 0, 0, 0.18)
             shadowBlur: 0.5
             shadowVerticalOffset: 4
         }
@@ -448,16 +490,16 @@ PlasmoidItem {
                     ? Math.min(8, Math.min(width, height) / 3)
                     : Math.min(Plasmoid.configuration.cardRadius, Math.min(width, height) / 2)
             color: Qt.rgba(
-                Plasmoid.configuration.cardBgColor.r,
-                Plasmoid.configuration.cardBgColor.g,
-                Plasmoid.configuration.cardBgColor.b,
+                root.effectiveCardBgColor.r,
+                root.effectiveCardBgColor.g,
+                root.effectiveCardBgColor.b,
                 root.isOnPanel ? Math.min(Plasmoid.configuration.cardOpacity, 0.45) : Plasmoid.configuration.cardOpacity
             )
             border.color: Qt.rgba(
-                Plasmoid.configuration.cardBorderColor.r,
-                Plasmoid.configuration.cardBorderColor.g,
-                Plasmoid.configuration.cardBorderColor.b,
-                root.isOnPanel ? 0.2 : 0.45
+                root.effectiveCardBorderColor.r,
+                root.effectiveCardBorderColor.g,
+                root.effectiveCardBorderColor.b,
+                root.isOnPanel ? 0.2 : (root.useAutoDark ? 0.22 : 0.45)
             )
             border.width: root.isOnPanel ? Math.min(1, Plasmoid.configuration.cardBorderWidth) : Plasmoid.configuration.cardBorderWidth
 
@@ -468,9 +510,9 @@ PlasmoidItem {
                 visible: Plasmoid.configuration.enableBlur
                 radius: Math.max(0, parent.radius - parent.border.width)
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, root.isOnPanel ? 0.14 : 0.26) }
-                    GradientStop { position: 0.48; color: Qt.rgba(1, 1, 1, 0.05) }
-                    GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.04) }
+                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, root.useAutoDark ? 0.10 : (root.isOnPanel ? 0.14 : 0.26)) }
+                    GradientStop { position: 0.48; color: Qt.rgba(1, 1, 1, root.useAutoDark ? 0.02 : 0.05) }
+                    GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, root.useAutoDark ? 0.12 : 0.04) }
                 }
             }
         }
@@ -480,7 +522,7 @@ PlasmoidItem {
             anchors.fill: mainCard
             visible: !root.isOnPanel && Plasmoid.configuration.cardShadow
             shadowEnabled: true
-            shadowColor: Qt.rgba(0, 0, 0, 0.20)
+            shadowColor: root.useAutoDark ? Qt.rgba(0, 0, 0, 0.42) : Qt.rgba(0, 0, 0, 0.20)
             shadowBlur: 0.65
             shadowVerticalOffset: 5
             z: -1
@@ -505,7 +547,7 @@ PlasmoidItem {
                 implicitHeight: implicitWidth
                 source: root.activeIconName
                 isMask: !Plasmoid.configuration.useSystemIconColor
-                color: Plasmoid.configuration.useSystemIconColor ? Kirigami.Theme.textColor : Plasmoid.configuration.customIconColor
+                color: root.effectiveIconColor
             }
 
             ColumnLayout {
@@ -577,7 +619,7 @@ PlasmoidItem {
             visible: !root.isOnPanel && Plasmoid.configuration.gaugeVisible
             isIsland: Plasmoid.configuration.gaugeIsland
             enableShadow: Plasmoid.configuration.gaugeShadow
-            capsuleColor: Plasmoid.configuration.gaugeCapsuleColor
+            capsuleColor: root.effectiveGaugeCapsuleColor
             capsuleOpacity: Plasmoid.configuration.gaugeCapsuleOpacity
             capsuleRadius: Plasmoid.configuration.gaugeCapsuleRadius
 
@@ -588,9 +630,9 @@ PlasmoidItem {
                 downloadRatio: maxBytes > 0 ? (root.downBytesPerSec / maxBytes) : 0
                 uploadRatio: maxBytes > 0 ? (root.upBytesPerSec / maxBytes) : 0
                 minVisibleRatio: Plasmoid.configuration.gaugeMinRatio
-                downColor: Plasmoid.configuration.gaugeDownColor
-                upColor: Plasmoid.configuration.gaugeUpColor
-                trackColor: Plasmoid.configuration.gaugeTrackColor
+                downColor: root.effectiveGaugeDownColor
+                upColor: root.effectiveGaugeUpColor
+                trackColor: root.effectiveGaugeTrackColor
             }
         }
 
@@ -602,7 +644,7 @@ PlasmoidItem {
             visible: !root.isOnPanel && Plasmoid.configuration.iconVisible
             isIsland: Plasmoid.configuration.iconIsland
             enableShadow: Plasmoid.configuration.iconShadow
-            capsuleColor: Plasmoid.configuration.iconCapsuleColor
+            capsuleColor: root.effectiveIconCapsuleColor
             capsuleOpacity: Plasmoid.configuration.iconCapsuleOpacity
             capsuleRadius: Plasmoid.configuration.iconCapsuleRadius
 
@@ -612,7 +654,7 @@ PlasmoidItem {
                 height: width
                 source: root.activeIconName
                 isMask: !Plasmoid.configuration.useSystemIconColor
-                color: Plasmoid.configuration.useSystemIconColor ? Kirigami.Theme.textColor : Plasmoid.configuration.customIconColor
+                color: root.effectiveIconColor
             }
         }
 
@@ -624,7 +666,7 @@ PlasmoidItem {
             visible: !root.isOnPanel && Plasmoid.configuration.textVisible
             isIsland: Plasmoid.configuration.textIsland
             enableShadow: Plasmoid.configuration.textShadow
-            capsuleColor: Plasmoid.configuration.textCapsuleColor
+            capsuleColor: root.effectiveTextCapsuleColor
             capsuleOpacity: Plasmoid.configuration.textCapsuleOpacity
             capsuleRadius: Plasmoid.configuration.textCapsuleRadius
 

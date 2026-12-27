@@ -11,6 +11,9 @@
         <entry name="layoutPreset" type="String">
             <default>mod-1</default>
         </entry>
+        <entry name="autoTheme" type="Bool">
+            <default>true</default>
+        </entry>
         <entry name="cardRadius" type="Int">
             <default>24</default>
         </entry>

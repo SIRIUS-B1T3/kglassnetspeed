@@ -11,6 +11,7 @@ KCM.SimpleKCM {
 
     property alias cfg_editMode: editModeCheck.checked
     property string cfg_layoutPreset
+    property alias cfg_autoTheme: autoThemeCheck.checked
     property alias cfg_cardRadius: radiusSlider.value
     property alias cfg_cardOpacity: opacitySlider.value
     property color cfg_cardBgColor
@@ -307,6 +308,12 @@ KCM.SimpleKCM {
                     page.applyPreset(page.presetKeys[index])
                 }
             }
+        }
+
+        QQC2.CheckBox {
+            id: autoThemeCheck
+            Kirigami.FormData.label: "Sistem Teması:"
+            text: "Koyu / Açık Temaya Göre Otomatik Renklendir"
         }
 
         Kirigami.Separator { Kirigami.FormData.isSection: true }

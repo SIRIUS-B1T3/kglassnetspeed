@@ -12,6 +12,7 @@ KCM.SimpleKCM {
         const data = {
             card: {
                 layoutPreset: String(cfg.layoutPreset || "mod-1"),
+                autoTheme: Boolean(cfg.autoTheme),
                 cardRadius: Number(cfg.cardRadius),
                 cardOpacity: Number(Number(cfg.cardOpacity).toFixed(2)),
                 cardBgColor: String(cfg.cardBgColor),
@@ -89,7 +90,7 @@ KCM.SimpleKCM {
             }
 
             const allowedKeys = {
-                card: ["layoutPreset", "cardRadius", "cardOpacity", "cardBgColor", "cardBorderColor", "cardBorderWidth", "cardShadow", "enableBlur", "speedUpdateInterval", "networkInterface"],
+                card: ["layoutPreset", "autoTheme", "cardRadius", "cardOpacity", "cardBgColor", "cardBorderColor", "cardBorderWidth", "cardShadow", "enableBlur", "speedUpdateInterval", "networkInterface"],
                 iconBlock: ["iconVisible", "iconCol", "iconRow", "iconSpanX", "iconSpanY", "iconIsland", "iconShadow", "iconCapsuleColor", "iconCapsuleOpacity", "iconCapsuleRadius", "useSystemIconColor", "customIconColor"],
                 textBlock: ["textVisible", "textOrientation", "uploadFirst", "speedUnit", "textCol", "textRow", "textSpanX", "textSpanY", "textIsland", "textShadow", "textCapsuleColor", "textCapsuleOpacity", "textCapsuleRadius", "downloadPrefix", "uploadPrefix", "downloadColor", "uploadColor", "fontFamily", "fontScale", "fontBold", "textAlign"],
                 gaugeBlock: ["gaugeVisible", "gaugeCol", "gaugeRow", "gaugeSpanX", "gaugeSpanY", "gaugeIsland", "gaugeShadow", "gaugeCapsuleColor", "gaugeCapsuleOpacity", "gaugeCapsuleRadius", "gaugeMaxMbps", "gaugeMinRatio", "gaugeDownColor", "gaugeUpColor", "gaugeTrackColor"]

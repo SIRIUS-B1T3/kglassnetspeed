@@ -14,7 +14,7 @@
         "Id": "org.sirius.plasmoid.networkspeed",
         "License": "GPL-3.0",
         "Name": "KGlassNetSpeed",
-        "Version": "1.0.0",
+        "Version": "1.1.0",
         "Website": "https://github.com/SIRIUS-B1T3/kglassnetspeed"
     },
     "X-Plasma-API-Minimum-Version": "6.0"

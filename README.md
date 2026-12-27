@@ -8,6 +8,7 @@
 
 - **Modüler 12×8 Izgara & Sürükle-Bırak Düzenleme:** Masaüstü modunda **Ağ İkonu**, **Hız Metni** ve **Analog Kadran** bloklarını sürükleyip yeniden boyutlandırarak kendi kart tasarımınızı oluşturun.
 - **6 Hazır Düzen Modu (`Mod 1` – `Mod 6`):** Tek tıkla farklı yerleşim, kapsül (mini ada) ve kadran kombinasyonları arasında geçiş yapın.
+- **Otomatik Açık / Koyu Tema Uyumu:** KDE Plasma renk şemanızı canlı olarak algılar; koyu temada koyu cam, açık temada açık cam görünümüne otomatik geçer (isterseniz ayarlardan kapatıp tamamen özel renkler kullanabilirsiniz).
 - **Cam Efekti & Derinlik:** Ayarlanabilir arka plan şeffaflığı, köşe yuvarlama, kenarlık kalınlığı/rengi, yumuşak cam parlaklığı (`enableBlur`) ve bağımsız kart/kapsül gölgeleri.
 - **Akıcı Çift Yaylı Analog Kadran:** Dış yayda indirme (Download), iç yayda yükleme (Upload) hızını akıcı animasyonlarla gösteren yarım daire analog gösterge.
 - **Esnek Hız Metni ve Birim Seçimi:**
@@ -32,16 +33,16 @@
 
 ### 1. Sürüm Paketinden Kurulum (Önerilen)
 
-[Releases](https://github.com/SIRIUS-B1T3/kglassnetspeed/releases) sayfasından en güncel `kglassnetspeed-v1.0.0.plasmoid` dosyasını indirin ve aşağıdaki komutla kurun:
+[Releases](https://github.com/SIRIUS-B1T3/kglassnetspeed/releases) sayfasından en güncel `kglassnetspeed-v1.1.0.plasmoid` dosyasını indirin ve aşağıdaki komutla kurun:
 
 ```bash
-kpackagetool6 --type Plasma/Applet --install kglassnetspeed-v1.0.0.plasmoid
+kpackagetool6 --type Plasma/Applet --install kglassnetspeed-v1.1.0.plasmoid
 ```
 
 Güncellemek için:
 
 ```bash
-kpackagetool6 --type Plasma/Applet --upgrade kglassnetspeed-v1.0.0.plasmoid
+kpackagetool6 --type Plasma/Applet --upgrade kglassnetspeed-v1.1.0.plasmoid
 ```
 
 > Alternatif olarak Masaüstüne sağ tıklayıp **Araç Takımı Ekle → Yeni Araç Takımları Al → Yerel Dosyadan Kur...** menüsünden `.plasmoid` dosyasını seçebilirsiniz.
