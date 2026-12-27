@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+
+    <group name="Card">
+        <entry name="editMode" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="layoutPreset" type="String">
+            <default>mod-1</default>
+        </entry>
+        <entry name="cardRadius" type="Int">
+            <default>24</default>
+        </entry>
+        <entry name="cardOpacity" type="Double">
+            <default>0.75</default>
+        </entry>
+        <entry name="cardBgColor" type="Color">
+            <default>#e6ecf5</default>
+        </entry>
+        <entry name="cardBorderColor" type="Color">
+            <default>#ffffff</default>
+        </entry>
+        <entry name="cardBorderWidth" type="Double">
+            <default>1.0</default>
+        </entry>
+        <entry name="cardShadow" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="enableBlur" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="speedUpdateInterval" type="Int">
+            <default>1000</default>
+        </entry>
+        <entry name="networkInterface" type="String">
+            <default>auto</default>
+        </entry>
+    </group>
+
+    <group name="IconBlock">
+        <entry name="iconVisible" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="iconCol" type="Int">
+            <default>-3</default>
+        </entry>
+        <entry name="iconRow" type="Int">
+            <default>-4</default>
+        </entry>
+        <entry name="iconSpanX" type="Int">
+            <default>6</default>
+        </entry>
+        <entry name="iconSpanY" type="Int">
+            <default>7</default>
+        </entry>
+        <entry name="iconIsland" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="iconShadow" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="iconCapsuleColor" type="Color">
+            <default>#e2e8f0</default>
+        </entry>
+        <entry name="iconCapsuleOpacity" type="Double">
+            <default>0.85</default>
+        </entry>
+        <entry name="iconCapsuleRadius" type="Int">
+            <default>32</default>
+        </entry>
+        <entry name="useSystemIconColor" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="customIconColor" type="Color">
+            <default>#145ab4</default>
+        </entry>
+    </group>
+
+    <group name="TextBlock">
+        <entry name="textVisible" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="textOrientation" type="Int">
+            <default>0</default>
+        </entry>
+        <entry name="uploadFirst" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="textCol" type="Int">
+            <default>4</default>
+        </entry>
+        <entry name="textRow" type="Int">
+            <default>-1</default>
+        </entry>
+        <entry name="textSpanX" type="Int">
+            <default>8</default>
+        </entry>
+        <entry name="textSpanY" type="Int">
+            <default>7</default>
+        </entry>
+        <entry name="textIsland" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="textShadow" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="textCapsuleColor" type="Color">
+            <default>#ffffff</default>
+        </entry>
+        <entry name="textCapsuleOpacity" type="Double">
+            <default>0.25</default>
+        </entry>
+        <entry name="textCapsuleRadius" type="Int">
+            <default>14</default>
+        </entry>
+        <entry name="downloadPrefix" type="String">
+            <default>▼</default>
+        </entry>
+        <entry name="uploadPrefix" type="String">
+            <default>▲</default>
+        </entry>
+        <entry name="downloadColor" type="Color">
+            <default>#1e293b</default>
+        </entry>
+        <entry name="uploadColor" type="Color">
+            <default>#334155</default>
+        </entry>
+        <entry name="fontFamily" type="String">
+            <default>Sans Serif</default>
+        </entry>
+        <entry name="fontScale" type="Double">
+            <default>1.4</default>
+        </entry>
+        <entry name="fontBold" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="textAlign" type="Int">
+            <default>0</default>
+        </entry>
+        <entry name="speedUnit" type="Int">
+            <default>0</default>
+        </entry>
+    </group>
+
+    <group name="GaugeBlock">
+        <entry name="gaugeVisible" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="gaugeCol" type="Int">
+            <default>7</default>
+        </entry>
+        <entry name="gaugeRow" type="Int">
+            <default>3</default>
+        </entry>
+        <entry name="gaugeSpanX" type="Int">
+            <default>5</default>
+        </entry>
+        <entry name="gaugeSpanY" type="Int">
+            <default>5</default>
+        </entry>
+        <entry name="gaugeIsland" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="gaugeShadow" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="gaugeCapsuleColor" type="Color">
+            <default>#0f172a</default>
+        </entry>
+        <entry name="gaugeCapsuleOpacity" type="Double">
+            <default>0.9</default>
+        </entry>
+        <entry name="gaugeCapsuleRadius" type="Int">
+            <default>16</default>
+        </entry>
+        <entry name="gaugeMaxMbps" type="Double">
+            <default>100.0</default>
+        </entry>
+        <entry name="gaugeMinRatio" type="Double">
+            <default>0.06</default>
+        </entry>
+        <entry name="gaugeDownColor" type="Color">
+            <default>#0284c7</default>
+        </entry>
+        <entry name="gaugeUpColor" type="Color">
+            <default>#8b5cf6</default>
+        </entry>
+        <entry name="gaugeTrackColor" type="Color">
+            <default>#475569</default>
+        </entry>
+    </group>
+</kcfg>

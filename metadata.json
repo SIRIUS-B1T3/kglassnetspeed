@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Sirius",
+                "Email": ""
+            }
+        ],
+        "BugReportUrl": "https://github.com/SIRIUS-B1T3/kglassnetspeed/issues",
+        "Category": "System Information",
+        "Description": "Modüler, cam efektli, sürükle-bırak destekli ve yüksek özelleştirilebilir KDE Plasma 6 ağ hızı göstergesi",
+        "Icon": "network-wired",
+        "Id": "org.sirius.plasmoid.networkspeed",
+        "License": "GPL-3.0",
+        "Name": "KGlassNetSpeed",
+        "Version": "1.0.0",
+        "Website": "https://github.com/SIRIUS-B1T3/kglassnetspeed"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
