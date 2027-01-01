@@ -32,8 +32,15 @@ PlasmoidItem {
     readonly property real effectiveCardOpacity: {
         const raw = Plasmoid.configuration.cardOpacity
         if (isOnPanel) return Math.min(raw, 0.45)
-        return Plasmoid.configuration.enableBlur ? Math.min(raw, 0.82) : raw
+        return Plasmoid.configuration.enableBlur ? Math.min(raw, 0.62) : raw
     }
+
+    property var desktopWallpaperItem: null
+    property rect wallpaperSourceRect: Qt.rect(0, 0, 1, 1)
+    readonly property real cardSceneX: mainCard.Kirigami.ScenePosition.x
+    readonly property real cardSceneY: mainCard.Kirigami.ScenePosition.y
+    onCardSceneXChanged: Qt.callLater(updateWallpaperRect)
+    onCardSceneYChanged: Qt.callLater(updateWallpaperRect)
 
     // Sistem temasının koyu / açık olduğunu canlı algılar
     readonly property bool isDarkTheme: {
@@ -132,10 +139,35 @@ PlasmoidItem {
         }
     }
 
+    function updateWallpaperRect() {
+        if (!desktopWallpaperItem || mainCard.width <= 0 || mainCard.height <= 0) {
+            return
+        }
+        const pt = mainCard.mapToItem(desktopWallpaperItem, 0, 0)
+        wallpaperSourceRect = Qt.rect(pt.x, pt.y, mainCard.width, mainCard.height)
+    }
+
     function syncBlur() {
         const win = root.Window.window
         const helper = blurHelperLoader.item
-        if (!win || !helper) return
+        if (!helper) return
+
+        // Masaüstü modunda duvar kağıdı öğesini bul ve canlı GPU bulanıklığı için güncelle
+        if (!root.isOnPanel && !desktopWallpaperItem) {
+            const wp = helper.findWallpaperItem(root)
+            if (wp) {
+                desktopWallpaperItem = wp
+            }
+        }
+
+        if (desktopWallpaperItem) {
+            updateWallpaperRect()
+            // Masaüstü penceresi (DesktopView) arkasında başka pencere olmadığından
+            // gerçek duvar kağıdı bulanıklığı ShaderEffectSource + MultiEffect ile yapılır.
+            return
+        }
+
+        if (!win) return
 
         if (!root.visible || !Plasmoid.configuration.enableBlur || mainCard.width <= 0 || mainCard.height <= 0) {
             helper.clearBlur(win)
@@ -641,10 +673,53 @@ PlasmoidItem {
     Item {
         anchors.fill: parent
 
+        // Masaüstü modunda gerçek duvar kağıdı GPU bulanıklığı (yuvarlatılmış köşe maskeli)
+        Item {
+            id: wallpaperBlurHost
+            anchors.fill: mainCard
+            visible: !root.isOnPanel && Plasmoid.configuration.enableBlur && root.desktopWallpaperItem !== null
+            z: 0
+
+            ShaderEffectSource {
+                id: wallpaperCapture
+                anchors.fill: parent
+                sourceItem: wallpaperBlurHost.visible ? root.desktopWallpaperItem : null
+                sourceRect: root.wallpaperSourceRect
+                live: wallpaperBlurHost.visible
+                hideSource: false
+                visible: false
+            }
+
+            Rectangle {
+                id: wallpaperBlurMask
+                anchors.fill: parent
+                radius: mainCard.radius
+                color: "#ffffff"
+                visible: false
+                layer.enabled: true
+            }
+
+            MultiEffect {
+                anchors.fill: parent
+                source: wallpaperCapture
+                blurEnabled: true
+                blur: 1.0
+                blurMax: 64
+                blurMultiplier: 1.0
+                saturation: 0.22
+                brightness: root.useAutoDark ? -0.06 : 0.04
+                maskEnabled: true
+                maskSource: wallpaperBlurMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
+            }
+        }
+
         Rectangle {
             id: mainCard
             anchors.fill: parent
             anchors.margins: root.shadowPad
+            z: 1
             radius: root.isOnPanel
                     ? Math.min(8, Math.min(width, height) / 3)
                     : Math.min(Plasmoid.configuration.cardRadius, Math.min(width, height) / 2)

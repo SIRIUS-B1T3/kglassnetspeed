@@ -34,16 +34,16 @@
 
 ### 1. Sürüm Paketinden Kurulum (Önerilen)
 
-[Releases](https://github.com/SIRIUS-B1T3/kglassnetspeed/releases) sayfasından en güncel `kglassnetspeed-v1.2.0.plasmoid` dosyasını indirin ve aşağıdaki komutla kurun:
+[Releases](https://github.com/SIRIUS-B1T3/kglassnetspeed/releases) sayfasından en güncel `kglassnetspeed-v1.2.1.plasmoid` dosyasını indirin ve aşağıdaki komutla kurun:
 
 ```bash
-kpackagetool6 --type Plasma/Applet --install kglassnetspeed-v1.2.0.plasmoid
+kpackagetool6 --type Plasma/Applet --install kglassnetspeed-v1.2.1.plasmoid
 ```
 
 Güncellemek için:
 
 ```bash
-kpackagetool6 --type Plasma/Applet --upgrade kglassnetspeed-v1.2.0.plasmoid
+kpackagetool6 --type Plasma/Applet --upgrade kglassnetspeed-v1.2.1.plasmoid
 ```
 
 > Alternatif olarak Masaüstüne sağ tıklayıp **Araç Takımı Ekle → Yeni Araç Takımları Al → Yerel Dosyadan Kur...** menüsünden `.plasmoid` dosyasını seçebilirsiniz.

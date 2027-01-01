@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QQuickItem>
 #include <QRegion>
 #include <QWindow>
 
@@ -29,6 +30,8 @@ public:
                                qreal saturation = 1.15) const;
 
     Q_INVOKABLE void clearBlur(QWindow *window) const;
+
+    Q_INVOKABLE QQuickItem *findWallpaperItem(QQuickItem *appletItem) const;
 
     static QRegion roundedRectRegion(int x, int y, int width, int height, int radius, int shadowPad = 0);
 };

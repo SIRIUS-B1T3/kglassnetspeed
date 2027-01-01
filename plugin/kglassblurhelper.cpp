@@ -1,10 +1,12 @@
 #include "kglassblurhelper.h"
 
 #include <KWindowEffects>
+#include <QSet>
 #include <QtGlobal>
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 KGlassBlurHelper::KGlassBlurHelper(QObject *parent)
     : QObject(parent)
@@ -119,4 +121,49 @@ void KGlassBlurHelper::clearBlur(QWindow *window) const
     if (KWindowEffects::isEffectAvailable(KWindowEffects::BackgroundContrast)) {
         KWindowEffects::enableBackgroundContrast(window, false);
     }
+}
+
+QQuickItem *KGlassBlurHelper::findWallpaperItem(QQuickItem *appletItem) const
+{
+    if (!appletItem) {
+        return nullptr;
+    }
+
+    QSet<QQuickItem *> ancestors;
+    for (QQuickItem *p = appletItem; p != nullptr; p = p->parentItem()) {
+        ancestors.insert(p);
+    }
+
+    for (QQuickItem *p = appletItem->parentItem(); p != nullptr; p = p->parentItem()) {
+        const QVariant wpProp = p->property("wallpaper");
+        if (wpProp.isValid()) {
+            if (auto *wp = wpProp.value<QQuickItem *>()) {
+                if (!ancestors.contains(wp)) {
+                    return wp;
+                }
+            }
+        }
+
+        const QVariant wpObjProp = p->property("wallpaperGraphicsObject");
+        if (wpObjProp.isValid()) {
+            if (auto *wp = wpObjProp.value<QQuickItem *>()) {
+                if (!ancestors.contains(wp)) {
+                    return wp;
+                }
+            }
+        }
+
+        const auto children = p->childItems();
+        for (QQuickItem *child : children) {
+            if (!child || ancestors.contains(child)) {
+                continue;
+            }
+            const char *cls = child->metaObject()->className();
+            if (cls && std::strstr(cls, "Wallpaper") != nullptr) {
+                return child;
+            }
+        }
+    }
+
+    return nullptr;
 }
