@@ -1,0 +1,3 @@
+module kglassblur
+plugin kglassblur
+classname KGlassBlurPlugin

@@ -1,6 +1,8 @@
-# Packaged plasmoid archives
-*.plasmoid
+# Build & packaged plasmoid archives
+build/
 dist/
+*.plasmoid
+contents/ui/kglassblur/*.so
 
 # Editor & OS files
 .vscode/

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
+import QtQuick.Window
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as Plasma5Support
@@ -27,6 +28,12 @@ PlasmoidItem {
 
     readonly property bool isOnPanel: Plasmoid.formFactor !== PlasmaCore.Types.Planar
     readonly property bool effectiveEditMode: !isOnPanel && (Plasmoid.editMode || Plasmoid.configuration.editMode)
+    readonly property int shadowPad: (!isOnPanel && Plasmoid.configuration.cardShadow) ? 6 : 0
+    readonly property real effectiveCardOpacity: {
+        const raw = Plasmoid.configuration.cardOpacity
+        if (isOnPanel) return Math.min(raw, 0.45)
+        return Plasmoid.configuration.enableBlur ? Math.min(raw, 0.82) : raw
+    }
 
     // Sistem temasının koyu / açık olduğunu canlı algılar
     readonly property bool isDarkTheme: {
@@ -71,6 +78,151 @@ PlasmoidItem {
         : Plasmoid.configuration.gaugeTrackColor
 
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+
+    Loader {
+        id: blurHelperLoader
+        source: "BlurBridge.qml"
+        onStatusChanged: {
+            if (status === Loader.Ready) {
+                root.scheduleBlurSync()
+            }
+        }
+    }
+
+    Timer {
+        id: settleTimer
+        interval: 60
+        repeat: false
+        onTriggered: root.syncBlur()
+    }
+
+    Timer {
+        id: themeTimer60
+        interval: 60
+        repeat: false
+        onTriggered: root.reapplyAfterThemeChange()
+    }
+
+    Timer {
+        id: themeTimer380
+        interval: 380
+        repeat: false
+        onTriggered: root.reapplyAfterThemeChange()
+    }
+
+    Timer {
+        id: themeTimer900
+        interval: 900
+        repeat: false
+        onTriggered: root.reapplyAfterThemeChange()
+    }
+
+    function stopAllBlurTimers() {
+        settleTimer.stop()
+        themeTimer60.stop()
+        themeTimer380.stop()
+        themeTimer900.stop()
+    }
+
+    function clearWindowBlur() {
+        const win = root.Window.window
+        const helper = blurHelperLoader.item
+        if (win && helper) {
+            helper.clearBlur(win)
+        }
+    }
+
+    function syncBlur() {
+        const win = root.Window.window
+        const helper = blurHelperLoader.item
+        if (!win || !helper) return
+
+        if (!root.visible || !Plasmoid.configuration.enableBlur || mainCard.width <= 0 || mainCard.height <= 0) {
+            helper.clearBlur(win)
+            return
+        }
+
+        const pt = root.mapToItem(null, 0, 0)
+        helper.applyBlur(
+            win,
+            Math.round(pt.x),
+            Math.round(pt.y),
+            Math.round(root.width),
+            Math.round(root.height),
+            Math.round(mainCard.radius),
+            root.shadowPad,
+            true,
+            root.useAutoDark ? 1.12 : 1.06,
+            root.useAutoDark ? 1.08 : 1.04,
+            1.15
+        )
+    }
+
+    function scheduleBlurSync() {
+        if (!root.visible) {
+            stopAllBlurTimers()
+            clearWindowBlur()
+            return
+        }
+        Qt.callLater(root.syncBlur)
+        settleTimer.restart()
+    }
+
+    function reapplyAfterThemeChange() {
+        if (!root.visible) return
+        Plasmoid.backgroundHints = PlasmaCore.Types.NoBackground
+        root.syncBlur()
+    }
+
+    function scheduleThemeReapply() {
+        if (!root.visible) return
+        themeTimer60.restart()
+        themeTimer380.restart()
+        themeTimer900.restart()
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            scheduleBlurSync()
+        } else {
+            stopAllBlurTimers()
+            clearWindowBlur()
+        }
+    }
+
+    onWidthChanged: Qt.callLater(syncBlur)
+    onHeightChanged: Qt.callLater(syncBlur)
+    onXChanged: Qt.callLater(syncBlur)
+    onYChanged: Qt.callLater(syncBlur)
+    onShadowPadChanged: Qt.callLater(syncBlur)
+    onIsDarkThemeChanged: scheduleThemeReapply()
+
+    Window.onWindowChanged: {
+        if (Window.window && root.visible) {
+            scheduleBlurSync()
+        }
+    }
+
+    Connections {
+        target: Plasmoid.configuration
+        function onEnableBlurChanged() {
+            root.scheduleBlurSync()
+        }
+        function onCardRadiusChanged() {
+            Qt.callLater(root.syncBlur)
+        }
+        function onCardShadowChanged() {
+            Qt.callLater(root.syncBlur)
+        }
+    }
+
+    Connections {
+        target: Kirigami.Theme
+        ignoreUnknownSignals: true
+        function onBackgroundColorChanged() {
+            root.scheduleThemeReapply()
+        }
+    }
 
     property string activeIconName: "network-offline"
     property string activeNetworkLabel: "Ağa Bağlı Değil"
@@ -172,6 +324,12 @@ PlasmoidItem {
 
     Component.onCompleted: {
         refreshNetworkState()
+        scheduleBlurSync()
+    }
+
+    Component.onDestruction: {
+        stopAllBlurTimers()
+        clearWindowBlur()
     }
 
     Plasma5Support.DataSource {
@@ -486,14 +644,16 @@ PlasmoidItem {
         Rectangle {
             id: mainCard
             anchors.fill: parent
+            anchors.margins: root.shadowPad
             radius: root.isOnPanel
                     ? Math.min(8, Math.min(width, height) / 3)
                     : Math.min(Plasmoid.configuration.cardRadius, Math.min(width, height) / 2)
+            onRadiusChanged: Qt.callLater(root.syncBlur)
             color: Qt.rgba(
                 root.effectiveCardBgColor.r,
                 root.effectiveCardBgColor.g,
                 root.effectiveCardBgColor.b,
-                root.isOnPanel ? Math.min(Plasmoid.configuration.cardOpacity, 0.45) : Plasmoid.configuration.cardOpacity
+                root.effectiveCardOpacity
             )
             border.color: Qt.rgba(
                 root.effectiveCardBorderColor.r,
